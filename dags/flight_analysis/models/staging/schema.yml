@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_flight_prices_raw
+    description: "Staging model for raw flight price data"
+
+    columns:
+      - name: airline
+        tests:
+          - not_null
+
+      - name: source
+        tests:
+          - not_null
+
+      - name: destination
+        tests:
+          - not_null
+
+      - name: base_fare_bdt
+        tests:
+          - not_null
+
+      - name: tax_surcharge_bdt
+        tests:
+          - not_null

@@ -1,0 +1,49 @@
+version: 2
+
+sources:
+  - name: flight_analytics
+    description: "Raw flight pricing data from Postgres analytics database"
+    database: flight_analytics
+    schema: public
+    tables:
+      - name: flight_prices_raw
+        description: "Raw flight prices ingested from CSV file"
+        columns:
+          - name: id
+            description: "Unique record identifier"
+            tests:
+              - unique
+              - not_null
+
+          - name: airline
+            description: "Airline name"
+            tests:
+              - not_null
+
+          - name: source
+            description: "Departure city/airport"
+            tests:
+              - not_null
+
+          - name: destination
+            description: "Arrival city/airport"
+            tests:
+              - not_null
+
+          - name: departure_datetime
+            description: "Flight departure date and time"
+
+          - name: base_fare_bdt
+            description: "Base fare in Bangladeshi Taka"
+            tests:
+              - not_null
+
+          - name: tax_surcharge_bdt
+            description: "Tax and surcharge in Bangladeshi Taka"
+            tests:
+              - not_null
+
+          - name: loaded_at
+            description: "Record load timestamp"
+            tests:
+              - not_null

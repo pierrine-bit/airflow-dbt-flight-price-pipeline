@@ -1,0 +1,14 @@
+flight_analysis:
+  target: prod_postgres
+
+  outputs:
+    prod_postgres:
+      type: postgres
+      host: postgres_analytics
+      port: 5432
+      user: "postgres"
+      password: "postgres"
+      dbname: flight_analytics
+      schema: public
+      threads: 4
+      keepalives_idle: 0

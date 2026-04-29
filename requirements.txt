@@ -1,0 +1,12 @@
+
+dbt-core==1.11.8
+dbt-postgres==1.10.0
+
+astronomer-cosmos
+
+pandas
+sqlalchemy
+psycopg2-binary
+
+apache-airflow-providers-mysql
+apache-airflow-providers-postgres
