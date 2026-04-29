@@ -9,5 +9,10 @@ logs/
 target/
 dbt_packages/
 
+# Airflow config (sensitive)
+airflow.cfg
+
 # Environment variables
 .env
+# dbt local user config
+.user.yml
