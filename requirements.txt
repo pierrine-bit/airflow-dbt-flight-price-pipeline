@@ -1,12 +1,15 @@
-
+# dbt (transformation)
 dbt-core==1.11.8
 dbt-postgres==1.10.0
 
+# Airflow–dbt integration
 astronomer-cosmos
 
+# Data processing & database access
 pandas
 sqlalchemy
 psycopg2-binary
 
+# Airflow providers
 apache-airflow-providers-mysql
 apache-airflow-providers-postgres
