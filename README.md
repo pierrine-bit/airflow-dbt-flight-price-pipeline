@@ -1,112 +1,139 @@
 
-# Flight Price Analysis Pipeline (Airflow + dbt)
+# Flight Price Analysis Pipeline
 
 ## Overview
 
-This project builds an end-to-end ELT (Extract, Load, Transform) data pipeline to analyze flight price data in Bangladesh.
+This project builds an end-to-end ELT (Extract, Load, Transform) pipeline for analyzing flight price data in Bangladesh.
 
-It is designed using modern data engineering tools:
+The pipeline uses:
 
-- Apache Airflow for orchestration
+- Apache Airflow for workflow orchestration
 - MySQL for staging
 - PostgreSQL for analytics
-- dbt for transformation and validation
+- dbt for transformation and testing
 - Docker for environment management
 
 
 ## Architecture
 
-The pipeline follows an ELT workflow:
+```text
+CSV File
+   ↓
+Airflow
+   ↓
+MySQL (Staging)
+   ↓
+PostgreSQL (Raw)
+   ↓
+dbt (Transform + Test)
+   ↓
+Analytics Tables
+   ↓
+Quality Validation
+````
 
-CSV File  
-→ Airflow DAG  
-→ MySQL (Staging Layer)  
-→ PostgreSQL (Raw Layer)  
-→ dbt (Transformation & Validation)  
-→ PostgreSQL (Analytics Tables)  
-→ Final Quality Check  
+## Pipeline Features
+
+* Automated daily pipeline execution
+* Chunk-based batch loading
+* Row count validation between pipeline stages
+* Retry handling and execution timeout
+* Logging and task monitoring
+* dbt model testing
+* Idempotent pipeline execution
 
 
-## Key Features
+## Analytics Outputs
 
-- Automated ingestion of CSV data  
-- Transformation and cleaning using dbt  
-- KPI computation through dbt models  
-- Data validation with dbt tests  
-- Idempotent and reproducible pipeline  
-- Clear separation between orchestration and transformation  
+The pipeline produces the following analytical tables:
 
-
-## KPIs
-
-The pipeline produces the following analytics outputs:
-
-- Average Fare by Airline  
-- Booking Count by Airline  
-- Popular Routes  
-- Peak vs Non-Peak Fare Comparison  
-- Seasonal Fare Trends  
+* Average Fare by Airline
+* Booking Count by Airline
+* Popular Routes
+* Peak vs Non-Peak Fare Comparison
+* Seasonal Fare Trends. These outputs support pricing analysis, demand analysis, and route performance monitoring.
 
 
 ## Project Structure
 
-```
-
+```text
 flight_price_analysis/
 │
 ├── dags/
-│   └── flight_price_analysis_dag.py
+│   ├── flight_price_analysis_dag.py
+│   └── flight_analysis/
+│       ├── macros/
+│       │   └── validation_macros.sql
+│       │
+│       ├── models/
+│       │   ├── staging/
+│       │   │   ├── schema.yml
+│       │   │   ├── sources.yml
+│       │   │   └── stg_flight_prices_raw.sql
+│       │   │
+│       │   └── mart/
+│       │       ├── fct_flight_prices_clean.sql
+│       │       ├── avg_fare_by_airline.sql
+│       │       ├── booking_count_by_airline.sql
+│       │       ├── popular_routes.sql
+│       │       ├── peak_vs_non_peak_fares.sql
+│       │       └── seasonal_fares.sql
+│       │
+│       ├── tests/
+│       │   ├── test_fct_flight_prices_clean_fares.sql
+│       │   └── test_fct_flight_prices_clean_not_null.sql
+│       │
+│       ├── dbt_project.yml
+│       └── profiles.yml
 │
 ├── data/
 │   └── Flight_Price_Dataset_of_Bangladesh.csv
-│
-├── flight_analysis/
-│   ├── models/
-│   │   ├── staging/
-│   │   └── marts/
-│   ├── tests/
-│   ├── dbt_project.yml
-│   └── profiles.yml
 │
 ├── docs/
 │   ├── project_report.md
 │   ├── system_architecture.md
 │   └── test_cases.md
 │
+├── Dockerfile
 ├── docker-compose.yaml
 ├── requirements.txt
 ├── README.md
 └── .gitignore
-
 ```
 
----
 
-## How to Run
+## Execution
 
-### 1. Start services
+### Start services
 
 ```bash
 docker compose up -d
 ```
 
-### 2. Trigger the pipeline
+### Trigger the pipeline
 
 ```bash
 docker exec -it flight_price_analysis-airflow-apiserver-1 airflow dags trigger flight_price_analysis
 ```
 
-### 3. Monitor execution
+### Monitor execution
 
-Open Airflow UI:
+Airflow UI:
 
-[http://localhost:8080](http://localhost:8080)
+```text
+http://localhost:8080
+```
 
-### 4. Verify results
+
+## Validation
+
+Connect to PostgreSQL:
 
 ```bash
 docker exec -it postgres_analytics psql -U postgres -d flight_analytics
 ```
+
+Run validation queries:
 
 ```sql
 SELECT COUNT(*) FROM fct_flight_prices_clean;
@@ -117,17 +144,24 @@ SELECT COUNT(*) FROM peak_vs_non_peak_fares;
 SELECT COUNT(*) FROM seasonal_fares;
 ```
 
+Validation checks include:
 
-## Expected Results
+* Non-null validation
+* Duplicate detection
+* Negative fare validation
+* Row count consistency
+* dbt model tests
 
-After execution:
+## Results
 
-* The DAG completes successfully
+After pipeline execution:
+
+* Airflow DAG completes successfully
 * dbt models are created
 * dbt tests pass
 * KPI tables are populated
 
-### Reference Output
+Reference output:
 
 | Table                    | Example Row Count |
 | ------------------------ | ----------------- |
@@ -135,33 +169,26 @@ After execution:
 | avg_fare_by_airline      | ~20+              |
 | booking_count_by_airline | ~20+              |
 | popular_routes           | ~100+             |
-| peak_vs_non_peak_fares   | Small summary     |
-| seasonal_fares           | Small summary     |
+| peak_vs_non_peak_fares   | Summary           |
+| seasonal_fares           | Summary           |
 
-> Note: In this run, the cleaned dataset contained approximately 56,982 rows.
-
-
-## Data Validation
-
-Data quality is enforced using dbt tests:
-
-* Non-null checks on critical fields
-* Uniqueness constraints
-* Valid fare values (no negatives)
-* Fact table consistency. and All dbt tests passed successfully.
+In this execution, the clean fact table contained approximately **56,982 rows**.
 
 
-## Design Approach
+## Design Principles
 
-The pipeline separates responsibilities:
+This pipeline follows:
 
-* Airflow → orchestration and scheduling
-* dbt → transformation and validation
-This  approach improves scalability, maintainability, and data reliability.
-
+* Separation of orchestration and transformation
+* Layered data architecture
+* Reusable transformation logic
+* Automated data quality validation
+* Reproducible containerized deployment
 
 ## Final Status
 
 * Pipeline runs end-to-end successfully
-* All transformations and tests complete without errors
-* KPI outputs are accurate and validated
+* All transformations complete without errors
+* All data quality checks pass
+* KPI outputs are validated
+
